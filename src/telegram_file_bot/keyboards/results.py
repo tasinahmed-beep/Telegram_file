@@ -1,0 +1,50 @@
+from telegram import InlineKeyboardButton, InlineKeyboardMarkup
+
+from telegram_file_bot.constants import ACTION_MENU, ACTION_RECENT, ACTION_SEARCH, ACTION_UPLOAD
+from telegram_file_bot.models import StoredFile
+
+
+def search_results_keyboard(records: list[StoredFile]) -> InlineKeyboardMarkup:
+    rows = [
+        [
+            InlineKeyboardButton(
+                record.reference_code,
+                callback_data=f"file:{record.id}",
+            ),
+            InlineKeyboardButton("Open", callback_data=f"open:{record.id}"),
+        ]
+        for record in records
+    ]
+    rows.append(
+        [
+            InlineKeyboardButton("Search Again", callback_data=ACTION_SEARCH),
+            InlineKeyboardButton("Main Menu", callback_data=ACTION_MENU),
+        ]
+    )
+    return InlineKeyboardMarkup(rows)
+
+
+def record_actions_keyboard(record_id: int) -> InlineKeyboardMarkup:
+    return InlineKeyboardMarkup(
+        [
+            [
+                InlineKeyboardButton("Open File", callback_data=f"open:{record_id}"),
+                InlineKeyboardButton("Recent Files", callback_data=ACTION_RECENT),
+            ],
+            [
+                InlineKeyboardButton("Search Files", callback_data=ACTION_SEARCH),
+                InlineKeyboardButton("Main Menu", callback_data=ACTION_MENU),
+            ],
+        ]
+    )
+
+
+def empty_archive_keyboard() -> InlineKeyboardMarkup:
+    return InlineKeyboardMarkup(
+        [
+            [
+                InlineKeyboardButton("Upload File", callback_data=ACTION_UPLOAD),
+                InlineKeyboardButton("Main Menu", callback_data=ACTION_MENU),
+            ]
+        ]
+    )

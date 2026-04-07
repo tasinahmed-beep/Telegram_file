@@ -1,0 +1,17 @@
+MENU = 0
+WAITING_UPLOAD_FILE = 1
+WAITING_UPLOAD_TITLE = 2
+WAITING_UPLOAD_DESCRIPTION = 3
+WAITING_REFERENCE = 4
+WAITING_SEARCH = 5
+
+ACTION_UPLOAD = "action:upload"
+ACTION_GET = "action:get"
+ACTION_SEARCH = "action:search"
+ACTION_RECENT = "action:recent"
+ACTION_STATS = "action:stats"
+ACTION_HELP = "action:help"
+ACTION_MENU = "menu"
+ACTION_CANCEL = "cancel"
+ACTION_SKIP_TITLE = "skip:title"
+ACTION_SKIP_DESCRIPTION = "skip:description"
