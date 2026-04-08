@@ -15,6 +15,13 @@ class PendingUpload:
 
 
 @dataclass(slots=True)
+class PendingEdit:
+    record_id: int
+    title: str
+    description: str
+
+
+@dataclass(slots=True)
 class StoredFile:
     id: int
     user_id: int

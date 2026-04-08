@@ -92,6 +92,43 @@ class FileRepository:
             ).fetchall()
         return [self._row_to_model(row) for row in rows]
 
+    def update_record(
+        self,
+        *,
+        user_id: int,
+        record_id: int,
+        title: str,
+        description: str,
+    ) -> StoredFile | None:
+        with self._connect() as connection:
+            connection.execute(
+                """
+                UPDATE stored_files
+                SET title = ?, description = ?
+                WHERE user_id = ? AND id = ?
+                """,
+                (title, description, user_id, record_id),
+            )
+            row = connection.execute(
+                """
+                SELECT * FROM stored_files
+                WHERE user_id = ? AND id = ?
+                """,
+                (user_id, record_id),
+            ).fetchone()
+        return self._row_to_model(row) if row else None
+
+    def delete_record(self, user_id: int, record_id: int) -> bool:
+        with self._connect() as connection:
+            cursor = connection.execute(
+                """
+                DELETE FROM stored_files
+                WHERE user_id = ? AND id = ?
+                """,
+                (user_id, record_id),
+            )
+        return cursor.rowcount > 0
+
     def list_recent(self, user_id: int, limit: int = 6) -> list[StoredFile]:
         with self._connect() as connection:
             rows = connection.execute(

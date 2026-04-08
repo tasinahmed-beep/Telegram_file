@@ -1,9 +1,11 @@
-MENU = 0
-WAITING_UPLOAD_FILE = 1
-WAITING_UPLOAD_TITLE = 2
-WAITING_UPLOAD_DESCRIPTION = 3
-WAITING_REFERENCE = 4
-WAITING_SEARCH = 5
+MODE_IDLE = "idle"
+MODE_UPLOAD_FILE = "upload:file"
+MODE_UPLOAD_TITLE = "upload:title"
+MODE_UPLOAD_DESCRIPTION = "upload:description"
+MODE_REFERENCE = "lookup:reference"
+MODE_SEARCH = "search"
+MODE_EDIT_TITLE = "edit:title"
+MODE_EDIT_DESCRIPTION = "edit:description"
 
 ACTION_UPLOAD = "action:upload"
 ACTION_GET = "action:get"
@@ -15,3 +17,6 @@ ACTION_MENU = "menu"
 ACTION_CANCEL = "cancel"
 ACTION_SKIP_TITLE = "skip:title"
 ACTION_SKIP_DESCRIPTION = "skip:description"
+ACTION_KEEP_TITLE = "keep:title"
+ACTION_KEEP_DESCRIPTION = "keep:description"
+ACTION_BACK_TO_RECORD = "record:back"

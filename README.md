@@ -5,6 +5,8 @@ A structured Python Telegram bot that:
 - saves uploaded files with a generated reference number
 - returns a file when a reference number is provided
 - searches files by reference, title, description, or original file name
+- edits saved title/description metadata
+- deletes archive records
 - uses inline keyboards for the main user flows
 
 ## Features
@@ -14,6 +16,7 @@ A structured Python Telegram bot that:
 - store file metadata in SQLite
 - return files using Telegram's message copy API
 - search and browse matching files from inline buttons
+- run in polling or webhook mode
 
 ## Project Structure
 
@@ -66,6 +69,26 @@ To search:
 1. Press `Search Files`
 2. Send any keyword, file name, or reference number
 3. The bot shows matching files with inline buttons
+
+You can also send a reference code directly in chat to fetch the file.
+
+## Webhook Mode
+
+Set these environment variables when deploying behind a public HTTPS URL:
+
+```text
+BOT_RUN_MODE=webhook
+WEBHOOK_BASE_URL=https://your-public-domain
+WEBHOOK_PATH=telegram
+WEBHOOK_PORT=8080
+WEBHOOK_SECRET_TOKEN=change-me
+```
+
+For local development, keep:
+
+```text
+BOT_RUN_MODE=polling
+```
 
 ## Notes
 

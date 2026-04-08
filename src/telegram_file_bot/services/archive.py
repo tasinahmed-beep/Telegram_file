@@ -51,6 +51,24 @@ class ArchiveService:
     def user_stats(self, user_id: int) -> UserStats:
         return self._repository.get_user_stats(user_id)
 
+    def update_record(
+        self,
+        *,
+        user_id: int,
+        record_id: int,
+        title: str,
+        description: str,
+    ) -> StoredFile | None:
+        return self._repository.update_record(
+            user_id=user_id,
+            record_id=record_id,
+            title=title,
+            description=description,
+        )
+
+    def delete_record(self, user_id: int, record_id: int) -> bool:
+        return self._repository.delete_record(user_id, record_id)
+
     async def send_file(self, bot: Bot, target_chat_id: int, stored_file: StoredFile) -> None:
         await bot.copy_message(
             chat_id=target_chat_id,

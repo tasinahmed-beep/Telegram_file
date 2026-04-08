@@ -14,4 +14,6 @@ RUN pip install --no-cache-dir --upgrade pip \
 
 RUN mkdir -p /app/data
 
+EXPOSE 8080
+
 CMD ["python", "run.py"]

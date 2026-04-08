@@ -1,21 +1,21 @@
 from __future__ import annotations
 
 from telegram import Update
-from telegram.ext import ContextTypes, ConversationHandler
+from telegram.ext import ContextTypes
 
-from telegram_file_bot.constants import MENU
 from telegram_file_bot.keyboards.menu import cancel_keyboard, main_menu_keyboard
 from telegram_file_bot.keyboards.results import record_actions_keyboard
 from telegram_file_bot.presenters import build_home_text, format_help_text, format_record
 from telegram_file_bot.services.archive import ArchiveService
+from telegram_file_bot.state import reset_flow
 
 
 def get_archive_service(context: ContextTypes.DEFAULT_TYPE) -> ArchiveService:
     return context.application.bot_data["archive_service"]
 
 
-async def start_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
-    context.user_data.pop("pending_upload", None)
+async def start_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    reset_flow(context)
     service = get_archive_service(context)
     user = update.effective_user
     stats = service.user_stats(user.id)
@@ -25,10 +25,9 @@ async def start_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> i
     elif update.callback_query:
         await update.callback_query.answer()
         await update.callback_query.edit_message_text(text, reply_markup=main_menu_keyboard())
-    return MENU
 
 
-async def show_help(update: Update, _context: ContextTypes.DEFAULT_TYPE) -> int:
+async def show_help(update: Update, _context: ContextTypes.DEFAULT_TYPE) -> None:
     if update.callback_query:
         await update.callback_query.answer()
         await update.callback_query.edit_message_text(
@@ -40,26 +39,23 @@ async def show_help(update: Update, _context: ContextTypes.DEFAULT_TYPE) -> int:
             format_help_text(),
             reply_markup=main_menu_keyboard(),
         )
-    return MENU
 
 
-async def cancel_and_menu(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
+async def cancel_and_menu(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     if update.callback_query:
         await update.callback_query.answer("Cancelled")
-    context.user_data.pop("pending_upload", None)
-    return await start_command(update, context)
+    await start_command(update, context)
 
 
-async def cancel_text(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
-    context.user_data.pop("pending_upload", None)
+async def cancel_text(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    reset_flow(context)
     await update.message.reply_text(
         "Current action cancelled.",
         reply_markup=main_menu_keyboard(),
     )
-    return MENU
 
 
-async def show_record(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
+async def show_record(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     query = update.callback_query
     await query.answer()
     record_id = int(query.data.split(":")[1])
@@ -67,16 +63,15 @@ async def show_record(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int
     record = service.find_by_id(query.from_user.id, record_id)
     if not record:
         await query.edit_message_text("File record not found.", reply_markup=cancel_keyboard())
-        return MENU
+        return
 
     await query.edit_message_text(
         format_record(record),
         reply_markup=record_actions_keyboard(record.id),
     )
-    return MENU
 
 
-async def open_record(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
+async def open_record(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     query = update.callback_query
     await query.answer()
     record_id = int(query.data.split(":")[1])
@@ -84,11 +79,10 @@ async def open_record(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int
     record = service.find_by_id(query.from_user.id, record_id)
     if not record:
         await query.message.reply_text("File record not found.", reply_markup=cancel_keyboard())
-        return MENU
+        return
 
     await service.send_file(context.bot, query.message.chat_id, record)
     await query.message.reply_text(
         f"Delivered {record.reference_code}.",
         reply_markup=record_actions_keyboard(record.id),
     )
-    return MENU

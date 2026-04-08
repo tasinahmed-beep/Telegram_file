@@ -16,7 +16,7 @@ def build_home_text(first_name: str, stats: UserStats) -> str:
         f"Archive Center\n"
         f"Hello, {first_name}.\n\n"
         f"{archive_line}\n\n"
-        "Use the buttons below to upload files, search your archive, check recent items, or open a file by reference."
+        "Use the buttons below to upload files, search your archive, check recent items, open by reference, or manage saved records."
     )
 
 
@@ -42,7 +42,8 @@ def format_help_text() -> str:
         "Get By Ref: Open a file when you know the exact reference.\n"
         "Search Files: Find files by reference, title, description, or file name.\n"
         "Recent Files: Browse your latest saved files.\n"
-        "My Stats: See how many files you have stored by type."
+        "My Stats: See how many files you have stored by type.\n"
+        "Tip: You can also send a reference code directly in chat to fetch the file."
     )
 
 
@@ -76,3 +77,32 @@ def format_stats(stats: UserStats) -> str:
         "By type:\n"
         + "\n".join(media_lines)
     )
+
+
+def format_saved_message(record: StoredFile) -> str:
+    return (
+        "File saved successfully.\n"
+        f"Reference Number: {record.reference_code}\n"
+        f"Title: {record.title}\n"
+        "Use Open File to verify it immediately."
+    )
+
+
+def format_exact_match(query: str, record: StoredFile) -> str:
+    return (
+        f"Exact match found for {query.strip()}.\n"
+        f"Delivered {record.reference_code}."
+    )
+
+
+def format_delete_confirmation(record: StoredFile) -> str:
+    return (
+        "Delete File\n"
+        f"Reference: {record.reference_code}\n"
+        f"Title: {record.title}\n\n"
+        "This removes the record from your archive. The original Telegram message stays in chat history."
+    )
+
+
+def format_deleted_message(reference_code: str) -> str:
+    return f"Deleted archive record {reference_code}."
